@@ -141,8 +141,9 @@ observational: the external request count is zero *by construction*.
 None, deliberately, on both sides.
 
 The Python server is standard library only — including a YAML subset parser
-(`yamlmini.py`) and a complete QR encoder (`qr.py`), because `pip install` at a
-venue with airplane mode on is not a plan. The frontend is vanilla ES modules
+(`yamlmini.py`) and a complete QR encoder (`qr.py`), because requiring a
+`pip install` on a phone with no network is a poor trade. The frontend is
+vanilla ES modules
 with no build step. Tesseract's engine and English model are **committed to the
 repository** rather than fetched, because a fresh clone has to work with the
 radios off.

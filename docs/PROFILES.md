@@ -12,7 +12,7 @@ python3 netra.py match '{"color":"red","kind":"grouped","groups":[3,2],"gap_ms":
 ```
 
 `netra.py doctor` fails loudly if any profile is malformed, so a typo cannot
-reach a demo silently.
+reach a running instance silently.
 
 ## Structure
 

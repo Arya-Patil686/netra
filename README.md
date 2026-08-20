@@ -208,7 +208,7 @@ external request count is zero *by construction*, not by observation.
 No dependencies. Standard library Python, vanilla JavaScript, no build step.
 
 ```bash
-git clone <your-fork-url> netra && cd netra
+git clone https://github.com/USER/netra.git && cd netra
 python3 netra.py doctor
 python3 netra.py serve
 ```
@@ -224,7 +224,7 @@ not the Play Store build.
 
 ```bash
 pkg install -y git python termux-api
-git clone <your-fork-url> netra && cd netra
+git clone https://github.com/USER/netra.git && cd netra
 python3 netra.py serve
 ```
 

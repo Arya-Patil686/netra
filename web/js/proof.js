@@ -71,7 +71,7 @@ export class ProofPanel {
         <p class="card__sub">
           Counted in the page by wrapping fetch, XMLHttpRequest, WebSocket, EventSource and
           sendBeacon. <span id="egress-local">${egress.local}</span> local calls to 127.0.0.1
-          have been made — those are this page talking to the server on the same phone.
+          have been made — this page talking to the server on the same device.
         </p>
         ${raw(egress.blocked
           ? h`<p class="tiny" style="margin:8px 0 0"><b>${egress.blocked}</b> outbound attempt(s) were
