@@ -137,18 +137,84 @@ flagship will differ substantially:
 | Generation | 4–7 tokens/sec |
 | Resident memory | 1.3–2.6 GB (budget for 2.6) |
 
-**NOT measured. Do not assume these work:**
+**NOT measured, and not scheduled to be. Do not assume these work:**
+
+The test device was borrowed and has been returned. There is no Android
+hardware available to this project, so the gaps below are **permanent as far
+as the maintainers are concerned** — not a backlog item that will quietly get
+done later. If they matter to you, they will only close because a contributor
+closes them.
+
 - **No real camera captures exist.** Every OCR and DSP figure above comes from
   synthetic input or rendered images. NETRA has never been pointed at a
   physical LED or a physical monitor and validated against the result. This is
-  the single biggest gap.
-- Performance on any device other than the one named above.
-- Sustained thermal behaviour over a long session.
-- iOS. NETRA runs in a browser, but nothing has been tested there.
+  the single biggest gap in the project.
+- **Performance on any device other than the one named above.** The one device
+  measured is a low-end 2023 phone. Nothing here has run on a current flagship.
+- **Sustained thermal behaviour.** Inference was measured in bursts of seconds,
+  never over a long session. Phones throttle; how much, here, is unknown.
+- **iOS.** NETRA is a web app and should work in Safari, but nothing has been
+  tested there and `requestVideoFrameCallback` support differs.
 
-If you run it on real hardware, `docs/CAPTURE-GUIDE.md` describes how to build
-a labelled corpus, and `web/tools/` contains a programmable blink target and a
-stack-trace target so your ground truth is exact rather than transcribed.
+None of this makes the algorithms wrong — they are tested, and the tests are
+reproducible. It means the step from *"correct on synthetic input"* to
+*"correct through a real lens"* has not been taken, and you should treat any
+real-world accuracy claim as unproven.
+
+---
+
+## Help wanted
+
+Two things would improve NETRA more than any feature. Both need a phone, which
+this project does not have.
+
+### 1. Real camera captures
+
+The accuracy tables above are synthetic. Nobody knows whether multi-frame
+consensus beats single-frame *through an actual lens*, and a negative result is
+just as valuable as a positive one — if it does not help, that should be
+documented rather than discovered by the next person.
+
+`web/tools/` serves two targets so your ground truth is exact instead of
+transcribed: a programmable blink target that emits all 16 documented patterns
+with their timings printed on screen, and a stack-trace target with six traces
+including a deliberate `0/O 1/l 5/S` glyph-torture case.
+
+What a useful capture looks like:
+
+| | |
+|---|---|
+| **Format** | H.264 in `.mp4`/`.mov`. On iPhone set Camera → Formats → **Most Compatible**; HEVC will not decode reliably in a browser |
+| **Settings** | Turn **off** HDR video and any "enhanced stabilisation" — HDR rewrites luminance frame by frame, which is exactly the signal the blink decoder reads |
+| **Text (OCR)** | 1080p **30 fps**, ~6 s per clip, roughly 40 cm from the screen |
+| **LEDs (DSP)** | 1080p **60 fps**, ~8 s per clip so slow patterns repeat three times |
+| **Hold it in your hand** | Do not use a tripod. Hand tremor is the mechanism consensus depends on — it moves the glare and shifts the moiré between frames. A tripod removes the thing under test |
+| **Conditions worth covering** | straight on; 15°/30°/45° off-axis; overhead glare; dim room; bright room; close enough for moiré; and one clip of a **real LED on real hardware**, which a screen cannot simulate (no bloom, different saturation) |
+
+`docs/CAPTURE-GUIDE.md` is a full numbered shot list — about 40 minutes of
+filming in one sitting. Include the ground truth: for traces, the exact text
+copied not retyped; for LEDs, what the device is and what you observe it doing
+in plain words.
+
+### 2. On-device validation under Termux
+
+The stack has been run end to end on exactly one Android phone. If you have
+one:
+
+```bash
+./scripts/device-check.sh
+```
+
+It reports the environment, builds llama.cpp, loads a model, and puts NETRA's
+real prompt through it, printing every timing with the hardware it came from.
+Paste the output into an issue — including the SoC and the OS skin, since
+memory management differs sharply between them.
+
+### 3. Device profiles
+
+The profile pack is six devices. If you own hardware with a status LED and its
+manual documents the blink codes, that is the single most useful thing you can
+add. See **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ---
 
@@ -320,9 +386,10 @@ profiles/             six devices, each citing its vendor source
 tests/                58 Python, 54 JavaScript
 ```
 
-Tesseract and its English model are **committed to the repository** rather than
-fetched at runtime, because a fresh clone has to work with the radios off. That
-costs ~15 MB of binary in git and is the deliberate trade.
+**Why the clone is ~24 MB:** the Tesseract WASM core and the English
+traineddata are committed to the repository rather than fetched at runtime, so
+a fresh clone works fully offline with no install-time download and no CDN. The
+~15 MB of binary in git is the deliberate price of that.
 
 ## Tests
 
