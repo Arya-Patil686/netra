@@ -1,0 +1,47 @@
+# Runtime state
+.netra/
+*.db
+*.sqlite3
+
+# Exported results
+NETRA-Handoff/
+
+# Model weights — gigabytes, and not ours to redistribute
+*.gguf
+models/
+llama.cpp/
+
+# Capture corpora (video and image bursts are large and personal)
+captures/
+corpus/
+*.mov
+*.mp4
+*.MOV
+*.MP4
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Node (there are no dependencies, but keep it out if anyone adds one)
+node_modules/
+package-lock.json
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Local overrides and anything secret
+.env
+*.local
+*.key
+*.pem
+id_ed25519*
+id_rsa*

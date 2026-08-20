@@ -1,0 +1,70 @@
+# Genetec Synergis — IP access-control appliance
+# Source: Genetec TechDoc, "Synergis unit status LED behaviour".
+id: genetec-synergis
+name: Genetec Synergis IP Controller
+vendor: Genetec
+category: access-control
+source: "Genetec TechDoc — Synergis unit status LED behaviour"
+source_verified: true
+led:
+  label: Status LED
+  location: Front panel, adjacent to the network jack
+  colors: [red, green]
+notes: >
+  Genetec encodes severity in colour and urgency in rate: red is a fault, green
+  is healthy, and the faster it blinks the more attention it wants. That makes
+  frequency the diagnostic field here, so the windows below are tight.
+
+patterns:
+  - state: major-failure
+    severity: critical
+    summary: Major failure — internal services are down
+    match:
+      color: red
+      kind: repeating
+      frequency_hz: [2.4, 3.6]
+      duty: [0.15, 0.65]
+    action: |
+      The unit is up enough to blink but its internal services are not running.
+      1. Note the exact time — the failure window matters for the log pull.
+      2. Open Config Tool and check the unit's health history for the service
+         that stopped.
+      3. Restart the Synergis services from the unit's web admin page.
+      4. If the LED stays at three blinks per second after the restart, the
+         unit needs a firmware reload rather than a service bounce.
+
+  - state: minor-failure
+    severity: warning
+    summary: Performance issues or a minor failure
+    match:
+      color: red
+      kind: repeating
+      frequency_hz: [0.7, 1.4]
+      duty: [0.05, 0.4]
+    action: |
+      One short red blink per second is the degraded-but-running state. The
+      unit is still enforcing access rules. Check unit health for a failing
+      interface or a full event queue before scheduling a restart — this state
+      usually clears itself once the backlog drains.
+
+  - state: update-in-progress
+    severity: progress
+    summary: System update in progress
+    match:
+      color: green
+      kind: repeating
+      frequency_hz: [4.2, 6.0]
+    action: |
+      Firmware or configuration is being written. Do not power-cycle the unit.
+      Five green blinks per second continues until the update completes and the
+      LED drops back to a slow green blink.
+
+  - state: normal
+    severity: ok
+    summary: Normal operation
+    match:
+      color: green
+      kind: repeating
+      frequency_hz: [0.3, 1.6]
+    action: |
+      Healthy. Slow green blink is the unit's idle heartbeat.

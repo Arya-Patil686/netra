@@ -1,0 +1,72 @@
+# Raspberry Pi — green ACT LED boot failure flash codes
+# Source: Raspberry Pi documentation, boot problems / LED warning flash codes.
+id: raspberry-pi-act
+name: Raspberry Pi (ACT LED boot codes)
+vendor: Raspberry Pi
+category: single-board-computer
+source: "Raspberry Pi documentation — LED warning flash codes"
+source_verified: true
+led:
+  label: ACT LED
+  location: Beside the power LED on the board edge
+  colors: [green]
+notes: >
+  The boot ROM flashes the green ACT LED a fixed number of times when it cannot
+  proceed, pausing between repetitions. It is the only output a Pi that never
+  reaches HDMI can give you, which makes it the canonical case for this tool:
+  no shell, no serial, no log — just photons.
+
+patterns:
+  - state: bootloader-not-found
+    severity: critical
+    summary: "3 flashes — loader (start*.elf) not found"
+    match:
+      color: green
+      kind: grouped
+      groups: [3]
+      gap_ms: [900, 2200]
+    action: |
+      The boot ROM read the card but could not find the loader.
+      1. Confirm the first partition is FAT32 and contains start*.elf and
+         bootcode.bin.
+      2. Re-flash the card — a truncated write leaves exactly this state.
+      3. Try a different card before suspecting the board.
+
+  - state: bootloader-not-launched
+    severity: critical
+    summary: "4 flashes — start*.elf found but did not launch"
+    match:
+      color: green
+      kind: grouped
+      groups: [4]
+      gap_ms: [900, 2200]
+    action: |
+      The loader is present and unreadable or wrong for this board. Copy a
+      fresh start*.elf and fixup*.dat from a current release; a mismatched pair
+      from two different releases produces this reliably.
+
+  - state: kernel-image-not-found
+    severity: critical
+    summary: "7 flashes — kernel image not found"
+    match:
+      color: green
+      kind: grouped
+      groups: [7]
+      gap_ms: [900, 2200]
+    action: |
+      The loader ran and could not find the kernel. Check kernel.img (or the
+      kernel= line in config.txt) on the boot partition. This is the usual
+      result of editing config.txt on a machine that silently renamed the file.
+
+  - state: sdram-not-recognised
+    severity: critical
+    summary: "8 flashes — SDRAM not recognised"
+    match:
+      color: green
+      kind: grouped
+      groups: [8]
+      gap_ms: [900, 2200]
+    action: |
+      A hardware fault, not a card fault. The SoC could not train the memory.
+      Try a known-good supply first — an undervolting PSU can present as this —
+      then treat the board as failed.

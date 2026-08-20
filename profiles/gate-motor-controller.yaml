@@ -1,0 +1,63 @@
+# Sliding-gate motor control board — status LED codes
+# Source: patterns reported in an ESPHome blink-code-decoder feature request
+# (a gate motor control board whose status LED carries the only state output).
+id: gate-motor-controller
+name: Sliding Gate Motor Control Board
+vendor: Generic (ESPHome community report)
+category: building-automation
+source: "ESPHome feature request — blink-code decoder for a gate motor control board"
+source_verified: true
+led:
+  label: Status LED
+  location: Control board, beside the terminal block
+  colors: [red]
+notes: >
+  The board that motivated the original feature request. It has no data output
+  of any kind — the LED is the entire diagnostic interface, which is why the
+  requester tried every existing component and none of them worked. Two of the
+  three states are grouped codes on a fixed two-second frame, so the gap is
+  more diagnostic than the frequency.
+
+patterns:
+  - state: gate-opening
+    severity: progress
+    summary: Gate opening — continuous slow flash
+    match:
+      color: red
+      kind: repeating
+      frequency_hz: [0.4, 1.3]
+    action: |
+      Motion in progress. The flash is continuous with no grouping, which is
+      what separates it from the two fault codes below. It stops when the gate
+      reaches the open limit switch.
+
+  - state: no-mains
+    severity: critical
+    summary: No mains present — 2 flashes every 2 seconds
+    match:
+      color: red
+      kind: grouped
+      groups: [2]
+      gap_ms: [1500, 2600]
+    action: |
+      Running on battery backup. Mains input is missing at the board, not
+      necessarily at the wall.
+      1. Check the supply fuse on the board first.
+      2. Measure at the transformer secondary before assuming the utility feed
+         is out.
+      3. Expect the low-battery code below within a few hours if the mains do
+         not return.
+
+  - state: low-battery
+    severity: warning
+    summary: Low battery voltage — 3 flashes every 2 seconds
+    match:
+      color: red
+      kind: grouped
+      groups: [3]
+      gap_ms: [1500, 2600]
+    action: |
+      Backup battery below its cut-off. If mains are present and this code
+      persists overnight, the battery is no longer taking a charge and should
+      be replaced — the board will keep operating until it drops the gate
+      mid-travel.

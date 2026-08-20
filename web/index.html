@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#0B111A" />
+<meta name="description" content="NETRA — on-device developer diagnostics. The camera as a sensor, not a scanner." />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>NETRA</title>
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/icons/netra.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/icons/netra.svg" />
+<link rel="stylesheet" href="/css/netra.css" />
+<link rel="stylesheet" href="/css/motion.css" />
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="wordmark"><b>NETRA</b><span>sensor, not scanner</span></div>
+    <div class="topbar__spacer"></div>
+    <span class="tag" id="status-chip">starting</span>
+    <button class="pill pill--ghost pill--sm" id="theme-toggle" aria-label="Toggle theme">◐</button>
+  </header>
+
+  <div class="view" id="scroll" data-active="true">
+
+    <!-- The camera stage is shared by both capture modes: one video element,
+         one ROI overlay, shown only when a capture mode is active. -->
+    <div id="stage-host">
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted autoplay></video>
+        <div class="stage__overlay" id="overlay"></div>
+        <div class="stage__badge">
+          <span class="badge badge--live" id="badge-live">camera off</span>
+          <span class="badge" id="badge-mode">screen</span>
+        </div>
+        <div class="stage__hint" id="stage-hint">
+          Tap “Start camera”, then drag a box around what you want read.
+        </div>
+      </div>
+
+      <div class="card card--lime shutter" id="shutter" data-capturing="false">
+        <svg class="shutter__ring" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <rect x="1.5" y="1.5" width="97" height="97" rx="20" vector-effect="non-scaling-stroke" />
+        </svg>
+        <div class="row-between" style="margin-bottom:12px">
+          <div>
+            <div class="card__label" style="margin:0">Capture</div>
+            <div class="card__title" id="shutter-title">Scan an error</div>
+          </div>
+          <button class="pill" id="roi-reset">Reset box</button>
+        </div>
+        <button class="btn" id="capture">Start camera</button>
+      </div>
+    </div>
+
+    <div id="panel-screen"></div>
+    <div id="panel-signal" hidden></div>
+    <div id="panel-history" hidden></div>
+    <div id="panel-proof" hidden></div>
+  </div>
+
+  <nav class="nav" role="tablist">
+    <div class="nav__indicator" id="nav-indicator"></div>
+    <button class="nav__item" role="tab" data-mode="screen" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="14" rx="2" /><path d="M6 8h7M6 12h5" /><path d="M8 21h8" />
+      </svg>
+      Screen
+    </button>
+    <button class="nav__item" role="tab" data-mode="signal" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" /><path d="M5 12H2M22 12h-3M12 5V2M12 22v-3" />
+        <path d="M6.5 6.5 4.5 4.5M19.5 19.5l-2-2M17.5 6.5l2-2M4.5 19.5l2-2" />
+      </svg>
+      Signal
+    </button>
+    <button class="nav__item" role="tab" data-mode="history" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /><path d="M12 8v4l3 2" />
+      </svg>
+      History
+    </button>
+    <button class="nav__item" role="tab" data-mode="proof" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" />
+      </svg>
+      Privacy
+    </button>
+  </nav>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet__panel" id="sheet-panel"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

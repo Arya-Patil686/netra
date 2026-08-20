@@ -1,0 +1,157 @@
+/* Motion.
+ *
+ * Two rules the whole app follows. Only `transform` and `opacity` are ever
+ * animated, because anything else asks the phone to re-layout sixty times a
+ * second while it is also decoding video and running OCR. And every animation
+ * either shows where something came from or shows work happening — nothing
+ * moves purely to look busy, because on a device this size that reads as lag.
+ */
+
+/* --- entrances ----------------------------------------------------------- */
+
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.975); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.86); }
+  60%  { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideFromRight {
+  from { opacity: 0; transform: translate3d(22px, 0, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Cards enter in sequence rather than together. The stagger is what makes a
+ * screen feel assembled instead of pasted, and it costs nothing.
+ *
+ * `backwards` rather than a base `opacity: 0`. The distinction matters: with a
+ * base of zero, anything that stops the animation from running — a backgrounded
+ * tab that paused it mid-render, a throttled compositor on a hot phone — leaves
+ * the content permanently invisible. With `backwards` the keyframe's opening
+ * state applies only during the delay, and an animation that never runs leaves
+ * a perfectly readable screen. Degrading to a plain layout is fine; degrading
+ * to a blank card is not. */
+.enter > * {
+  animation: rise var(--slow) var(--spring) backwards;
+}
+.enter > *:nth-child(1) { animation-delay: 0ms; }
+.enter > *:nth-child(2) { animation-delay: 55ms; }
+.enter > *:nth-child(3) { animation-delay: 110ms; }
+.enter > *:nth-child(4) { animation-delay: 165ms; }
+.enter > *:nth-child(5) { animation-delay: 220ms; }
+.enter > *:nth-child(6) { animation-delay: 275ms; }
+.enter > *:nth-child(7) { animation-delay: 330ms; }
+.enter > *:nth-child(n + 8) { animation-delay: 385ms; }
+
+.pop { animation: popIn 460ms var(--spring) both; }
+.fade-in { animation: fade var(--base) var(--ease) both; }
+.slide-in { animation: slideFromRight 420ms var(--spring) both; }
+
+/* --- live states --------------------------------------------------------- */
+
+@keyframes breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(0.9); }
+}
+.breathing { animation: breathe 1.5s var(--ease) infinite; }
+
+@keyframes sweep {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+/* The capture indicator: a band travelling across the card while frames are
+ * being taken. It is tied to real work — it only runs while the burst runs. */
+.working {
+  position: relative;
+  overflow: hidden;
+}
+.working::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  animation: sweep 1.15s var(--ease) infinite;
+  pointer-events: none;
+}
+
+@keyframes flagPulse {
+  0%, 100% { background-color: rgba(255, 138, 107, 0.22); }
+  50%      { background-color: rgba(255, 138, 107, 0.46); }
+}
+/* Flagged tokens pulse three times when the result lands, then hold. Long
+ * enough that the eye finds them, short enough not to become wallpaper. */
+.tok--flag { animation: flagPulse 1.1s var(--ease) 3; }
+
+@keyframes shimmerText {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 1; }
+}
+.thinking { animation: shimmerText 1.35s var(--ease) infinite; }
+
+/* --- capture ring -------------------------------------------------------- */
+
+.shutter__ring rect {
+  stroke-dasharray: var(--ring-length, 1000);
+  stroke-dashoffset: var(--ring-length, 1000);
+  transition: stroke-dashoffset 90ms linear, opacity var(--fast) var(--ease);
+}
+
+/* --- waveform draw-on ---------------------------------------------------- */
+
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
+.wave__line--draw {
+  stroke-dasharray: var(--line-length, 2000);
+  stroke-dashoffset: var(--line-length, 2000);
+  animation: drawLine 1.05s var(--ease) forwards;
+}
+
+@keyframes growUp { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.wave__state { transform-origin: bottom; animation: growUp 520ms var(--spring) both; }
+
+/* --- view transitions ---------------------------------------------------- */
+
+@keyframes viewIn {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+.view[data-active="true"] { animation: viewIn 380ms var(--spring); }
+
+/* --- sheet --------------------------------------------------------------- */
+
+@keyframes sheetUp {
+  from { transform: translate3d(0, 100%, 0); }
+  to   { transform: none; }
+}
+.sheet__panel { animation: sheetUp 420ms var(--spring); }
+.sheet { animation: fade var(--fast) var(--ease); }
+
+/* --- numeric roll -------------------------------------------------------- */
+
+/* Counters animate their value rather than snapping, so a rising tokens/sec
+ * reads as a measurement being taken. Driven from motion.js. */
+.counter { font-variant-numeric: tabular-nums; }
+
+@keyframes tick { from { transform: translateY(0.28em); opacity: 0; } to { transform: none; opacity: 1; } }
+.counter--tick { animation: tick 240ms var(--spring); }
+
+/* --- reduced motion ------------------------------------------------------ */
+
+/* Not only a courtesy: a thermally throttled phone runs better without any of
+ * this, and the OS setting is the switch for it. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .enter > * { opacity: 1; animation: none !important; }
+}

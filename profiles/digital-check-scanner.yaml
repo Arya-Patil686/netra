@@ -1,0 +1,66 @@
+# Digital Check — cheque scanner status LED timing vocabulary
+# Source: Digital Check scanner LED indicator tables.
+#
+# Digital Check publishes a *timing vocabulary* rather than a code table: the
+# service documentation refers to these speed classes by name and each scanner
+# model maps them onto its own states. Reading the speed correctly is therefore
+# the whole job, and it is exactly what a still photograph cannot do.
+id: digital-check-scanner
+name: Digital Check Scanner (TellerScan / CheXpress family)
+vendor: Digital Check
+category: document-scanner
+source: "Digital Check scanner documentation — LED blink-rate classes"
+source_verified: true
+led:
+  label: Status LED
+  location: Scanner top cover
+  colors: [green, amber, red]
+notes: >
+  Match the speed class first, then look up the class in the model's own table.
+  The four classes are far enough apart in frequency that a 30 fps capture
+  separates them cleanly, including the 10 Hz class at two-thirds of Nyquist.
+
+patterns:
+  - state: very-fast-blink
+    severity: warning
+    summary: "Very Fast Blink — 10 flashes per second"
+    match:
+      kind: repeating
+      frequency_hz: [8.0, 12.0]
+    action: |
+      The fastest class Digital Check defines. On most models in the family
+      this signals an active error requiring operator attention — a jam, an
+      open cover, or a failed self-test. Check the model's LED table for the
+      exact meaning, then clear the transport path and re-seat the cover.
+
+  - state: blink
+    severity: info
+    summary: "Blink — 5 flashes per second"
+    match:
+      kind: repeating
+      frequency_hz: [4.0, 6.5]
+    action: |
+      The standard blink class. Typically means the scanner is busy or waiting
+      on the host application. If it persists with no document in the feeder,
+      restart the driver service.
+
+  - state: slow-blink
+    severity: info
+    summary: "Slow Blink — slightly faster than once per second"
+    match:
+      kind: repeating
+      frequency_hz: [1.05, 1.9]
+    action: |
+      Just faster than a one-second cadence. Usually an idle or standby state.
+      Distinguish it from Very Slow Blink by timing ten cycles rather than one.
+
+  - state: very-slow-blink
+    severity: info
+    summary: "Very Slow Blink — slightly slower than once per second"
+    match:
+      kind: repeating
+      frequency_hz: [0.55, 0.95]
+    action: |
+      Just slower than a one-second cadence. The two slow classes sit within
+      about half a hertz of each other, which is why NETRA reports the measured
+      frequency alongside the class rather than only the class name.

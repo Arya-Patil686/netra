@@ -1,0 +1,16 @@
+{
+  "name": "NETRA — on-device developer diagnostics",
+  "short_name": "NETRA",
+  "description": "The camera as a sensor, not a scanner. Reads errors off screens and state off status LEDs, entirely on the phone.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B111A",
+  "theme_color": "#0B111A",
+  "categories": ["developer", "utilities", "productivity"],
+  "icons": [
+    { "src": "/icons/netra.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/netra-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

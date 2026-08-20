@@ -1,0 +1,66 @@
+# ESP32-CAM — grouped blink codes on the on-board status LED
+# Source: ESP32-CAM board firmware blink-code convention.
+id: esp32-cam
+name: ESP32-CAM Development Board
+vendor: Espressif (board-level convention)
+category: embedded-dev-board
+source: "ESP32-CAM status LED blink-code convention"
+source_verified: true
+led:
+  label: On-board status LED
+  location: Beside the microSD slot on the underside
+  colors: [red]
+notes: >
+  This is the grouped-code family: a burst of flashes, a pause, a second burst,
+  and the pair repeats. The pause is the delimiter, so the decoder segments on
+  gaps longer than about twice the intra-burst period and reports the burst
+  counts as a group vector. Repetition count carries severity — critical errors
+  repeat forever, warnings repeat twice and stop.
+
+patterns:
+  - state: sd-card-not-found
+    severity: critical
+    summary: SD card not found — 3 blinks, pause, 2 blinks
+    match:
+      kind: grouped
+      groups: [3, 2]
+      gap_ms: [380, 700]
+    action: |
+      The firmware reached SD init and got nothing back.
+      1. Re-seat the card — this is the cause more often than not.
+      2. Confirm the card is FAT32 and 32 GB or smaller; the SD_MMC driver
+         rejects exFAT silently.
+      3. If you are using all four data lines, note that GPIO 4 drives the
+         flash LED and fights the card. Mount in 1-bit mode:
+         SD_MMC.begin("/sdcard", true)
+      4. Still failing with a known-good card means the socket's card-detect
+         line is open. Check continuity.
+
+  - state: camera-init-failed
+    severity: critical
+    summary: Camera initialisation failed — 2 blinks, pause, 1 blink
+    match:
+      kind: grouped
+      groups: [2, 1]
+      gap_ms: [380, 700]
+    action: |
+      esp_camera_init() returned an error before the SD stage.
+      1. Check the ribbon cable seating at both ends — it is the usual cause.
+      2. Verify the pin map matches your board variant (AI-Thinker and M5Stack
+         differ on XCLK and the reset line).
+      3. Brown-out during sensor power-up looks identical from outside. Feed
+         5 V into the 5 V pin from a supply that can hold 500 mA, not from a
+         USB-serial adapter's 3.3 V rail.
+
+  - state: wifi-connect-failed
+    severity: warning
+    summary: Wi-Fi association failed — 4 blinks, pause, 4 blinks, stops after two cycles
+    match:
+      kind: grouped
+      groups: [4, 4]
+      gap_ms: [380, 700]
+    action: |
+      A warning-class code: it repeats twice and then stops, so catch it in the
+      first few seconds after reset. The radio came up but association failed —
+      check SSID case, the pre-shared key, and that the AP is on 2.4 GHz. The
+      ESP32 will not see a 5 GHz-only SSID at all.

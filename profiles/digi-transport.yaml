@@ -1,0 +1,63 @@
+# Digi International — three-group status LED blink codes
+# Source: Digi International product documentation on status LED blink codes.
+id: digi-transport
+name: Digi International Cellular Router / Gateway
+vendor: Digi International
+category: networking
+source: "Digi International documentation — status LED blink codes"
+source_verified: true
+led:
+  label: Status LED
+  location: Front panel
+  colors: [green, amber, red]
+notes: >
+  Digi's convention is three groups: a number of flashes, a pause, a further
+  number of flashes, another pause, then a third set. The three counts read as
+  a triple. NETRA reports the triple even when no state matches, because the
+  triple is what you look up in the manual — a photograph gives you nothing to
+  look up.
+
+  One limit worth knowing, because it decides how these patterns are written
+  below. The decoder segments pulses into groups by splitting the gap
+  distribution in two: short gaps sit inside a group, long gaps separate them.
+  A code whose groups every contain exactly one flash therefore has no short
+  gaps at all, and "1 / 1 / 1" is indistinguishable from a single group of
+  three — not a decoder deficiency, but a real property of the signal. Such
+  codes are written here as the group vector that is actually observable, with
+  the vendor's own notation kept in the summary.
+
+patterns:
+  - state: no-sim
+    severity: critical
+    summary: "No SIM detected — documented as 1 / 1 / 1, observed as three evenly spaced flashes"
+    match:
+      kind: grouped
+      groups: [3]
+      gap_ms: [1100, 2200]
+    action: |
+      The modem enumerated but the SIM did not. Power down, re-seat the SIM
+      with the chamfer matching the tray outline, and confirm the carrier
+      profile is set for the slot you populated.
+
+  - state: no-service
+    severity: warning
+    summary: "Registered hardware, no cellular service — 1 / 2 / 1"
+    match:
+      kind: grouped
+      groups: [1, 2, 1]
+      gap_ms: [700, 1600]
+    action: |
+      The SIM is readable and the radio is up, but the network refused or never
+      offered a registration. Check APN, account activation state, and antenna
+      connection. An antenna left off will produce this exact code indoors and
+      clear the instant you connect one.
+
+  - state: link-up
+    severity: ok
+    summary: "Cellular link established — 2 / 1 / 1"
+    match:
+      kind: grouped
+      groups: [2, 1, 1]
+      gap_ms: [700, 1600]
+    action: |
+      Registered and carrying traffic. Nothing to do.

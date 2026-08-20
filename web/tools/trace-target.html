@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NETRA trace target</title>
+<!--
+  Displays a known stack trace for filming the OCR corpus.
+
+  The point is exact ground truth. Scoring a capture means comparing what NETRA
+  read against what was actually on the screen, and if that reference is
+  retyped by hand it carries its own errors into the measurement.
+
+  Film this on a monitor. It is a real screen with real backlight, real pixel
+  grid and real moire — the only thing made artificial is the certainty about
+  what the characters were.
+-->
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; height:100dvh; display:flex; flex-direction:column;
+         font:13px -apple-system,system-ui,sans-serif; background:#0d1117; color:#8b949e; }
+  #stage { flex:1; display:grid; place-items:center; padding:3vh 3vw; overflow:hidden; }
+  pre { margin:0; font-family:ui-monospace,"SF Mono",Menlo,monospace; white-space:pre;
+        line-height:1.45; letter-spacing:0; }
+  body[data-theme="dark"]  #stage { background:#0d1117; } body[data-theme="dark"]  pre { color:#e6edf3; }
+  body[data-theme="light"] #stage { background:#ffffff; } body[data-theme="light"] pre { color:#1f2328; }
+  body[data-theme="term"]  #stage { background:#000000; } body[data-theme="term"]  pre { color:#33ff66; }
+  #panel { padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:#161b22;
+           border-top:1px solid #21262d; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  select,button { font:inherit; background:#0d1117; color:#c9d1d9; border:1px solid #30363d;
+                  border-radius:7px; padding:7px 10px; }
+  #id { font-family:ui-monospace,Menlo,monospace; color:#c9f24d; font-size:11.5px; }
+</style>
+<div id="stage"><pre id="trace"></pre></div>
+<div id="panel">
+  <select id="which"></select>
+  <select id="theme">
+    <option value="dark">IDE dark</option>
+    <option value="light">IDE light</option>
+    <option value="term">terminal green</option>
+  </select>
+  <button id="smaller">A−</button><button id="bigger">A+</button>
+  <button id="full">Fullscreen</button>
+  <span id="id"></span>
+</div>
+<script type="module" src="/tools/trace-target.js"></script>

@@ -1,0 +1,1 @@
+{"name":"netra","private":true,"type":"module","scripts":{"test":"node tests/js/run.mjs"}}
